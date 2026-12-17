@@ -19,7 +19,7 @@ jobs:
         with: { repository: hugolizmtcg/hugolizm-panel, path: _panel }
       - run: |
           cp _panel/v.html _panel/404.html _panel/vitrin-ayar.json .
-          cp _panel/v.html index.html
+          cp _panel/v.html index.html && sed -i "s#content=\"icons/icon-512.png\"#content=\"https://hugolizmtcg.com/icons/icon-512.png\"#" index.html
           mkdir -p css scripts && cp _panel/css/app.css css/ && cp _panel/scripts/vitrin-sayfalar.mjs scripts/
           rm -rf icons && cp -r _panel/icons icons
           rm -rf _panel
