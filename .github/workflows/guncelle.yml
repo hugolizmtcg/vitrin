@@ -1,0 +1,36 @@
+# hugolizmtcg.com vitrini: sayfaları panel deposundan alır, kısa link önizlemelerini (m/<mağaza>/) üretir
+name: Vitrini güncelle
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths-ignore: ["m/**", "v.html", "index.html", "404.html", "css/**", "icons/**", "vitrin-ayar.json", "scripts/**"]
+permissions:
+  contents: write
+concurrency: { group: vitrin, cancel-in-progress: false }
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: hugolizmtcg/hugolizm-panel, path: _panel }
+      - run: |
+          cp _panel/v.html _panel/404.html _panel/vitrin-ayar.json .
+          cp _panel/v.html index.html
+          mkdir -p css scripts && cp _panel/css/app.css css/ && cp _panel/scripts/vitrin-sayfalar.mjs scripts/
+          rm -rf icons && cp -r _panel/icons icons
+          rm -rf _panel
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock sharp@0.33 && rm -rf node_modules/.package-lock.json
+      - run: node scripts/vitrin-sayfalar.mjs
+        env: { VITRIN_TABAN: "https://hugolizmtcg.com/" }
+      - run: |
+          rm -rf node_modules
+          git config user.name "hugolizm-bot"
+          git config user.email "hugolizm-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Vitrin güncellendi" && git pull --rebase && git push)
